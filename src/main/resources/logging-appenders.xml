@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<included>
+  <appender name="TASKS" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${logDir}/download.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${logDir}/download.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxFileSize>2MB</maxFileSize>
+      <maxHistory>7</maxHistory>
+      <totalSizeCap>16MB</totalSizeCap>
+    </rollingPolicy>
+    <encoder>
+      <charset>UTF-8</charset>
+      <pattern>%date{ISO8601} %-5level %msg %kvp%n%nopex</pattern>
+    </encoder>
+  </appender>
+  <!-- 下载日志只接收应用的受控事件，不写入依赖库的请求或异常文本。 -->
+  <logger name="xyz.xuminghai.downloader.events" level="INFO" additivity="false">
+    <appender-ref ref="TASKS"/>
+  </logger>
+  <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+    <target>System.err</target>
+    <encoder>
+      <pattern>%level %logger{20} %msg%n</pattern>
+    </encoder>
+  </appender>
+  <root level="WARN">
+    <appender-ref ref="STDERR"/>
+  </root>
+</included>
