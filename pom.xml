@@ -15,7 +15,7 @@
     <maven.compiler.release>26</maven.compiler.release>
     <compose.version>1.13.0</compose.version>
     <coroutines.version>1.11.0</coroutines.version>
-    <lifecycle.version>2.11.0</lifecycle.version>
+    <lifecycle.version>2.11.1</lifecycle.version>
     <compose.plugin>plugin:androidx.compose.compiler.plugins.kotlin</compose.plugin>
     <main.class>xyz.xuminghai.downloader.MainKt</main.class>
   </properties>
@@ -51,18 +51,18 @@
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-api</artifactId>
-      <version>2.0.19</version>
+      <version>2.0.20</version>
     </dependency>
     <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
-      <version>1.6.1</version>
+      <version>1.6.10</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.squareup.okhttp3</groupId>
       <artifactId>okhttp-jvm</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.1</version>
     </dependency>
     <dependency>
       <groupId>org.jetbrains.kotlin</groupId>
@@ -109,7 +109,7 @@
     <dependency>
       <groupId>org.jetbrains.skiko</groupId>
       <artifactId>skiko-awt-runtime-${skiko.platform}</artifactId>
-      <version>0.156.1</version>
+      <version>0.158.0</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
@@ -147,7 +147,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-dependency-plugin</artifactId>
-        <version>3.9.0</version>
+        <version>3.11.0</version>
         <executions>
           <execution>
             <id>ffmpeg-cli</id>
@@ -158,7 +158,7 @@
                 <artifactItem>
                   <groupId>org.bytedeco</groupId>
                   <artifactId>ffmpeg</artifactId>
-                  <version>8.0.1-1.5.13</version>
+                  <version>8.1.2-1.5.14</version>
                   <classifier>${platform}</classifier>
                   <includes>org/bytedeco/ffmpeg/${platform}/*</includes>
                   <excludes>**/*jni*,**/ffprobe*</excludes>
@@ -264,7 +264,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.5.6</version>
+        <version>3.7.0</version>
         <configuration>
           <failIfNoTests>true</failIfNoTests>
           <argLine>--enable-native-access=ALL-UNNAMED</argLine>
@@ -276,7 +276,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
-        <version>3.4.2</version>
+        <version>3.5.1</version>
         <configuration>
           <outputDirectory>${project.build.directory}/app</outputDirectory>
           <archive>
@@ -295,7 +295,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>3.6.3</version>
+        <version>3.8.0</version>
         <configuration><mainClass>${main.class}</mainClass></configuration>
       </plugin>
     </plugins>
