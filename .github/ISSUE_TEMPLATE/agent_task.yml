@@ -1,0 +1,24 @@
+name: Agent 开发任务
+description: 将已明确目标的工作交给 Agent 实现和验证。
+title: "[Task] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标与当前行为
+      description: 写明使用场景和可复现步骤，仅使用脱敏示例。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收条件
+      description: 逐条说明操作和预期结果，包含失败或边界情况。
+      placeholder: 暂停下载后不再调度新分片，恢复时复用已完成分片。
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: 范围和非目标
+      description: 列出必须保持的行为、兼容要求和需要维护者判断的取舍。

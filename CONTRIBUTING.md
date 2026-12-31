@@ -2,9 +2,14 @@
 
 感谢你关注这个项目。提交 issue 或 pull request 前，请先阅读以下约定。
 
+Agent 与人工贡献共用[开发流程和门禁](docs/agent-development.md)。从 [AGENTS.md](AGENTS.md) 进入，
+提交前运行 `mise exec -- prek run --all-files` 和 `./mvnw.cmd clean verify -P "coverage,mutation"`。
+涉及构建或发布时改用 `-P "coverage,mutation,portable"`。工具安装和未跟踪文件检查见上述开发流程。
+下面的 Maven 命令用于单独调试各阶段。
+
 ## 开发环境
 
-- JDK 26
+- JDK 27
 - Maven Wrapper
 - Kotlin 桌面版的构建会自动准备 FFmpeg，参见[桌面版说明](docs/desktop.md)。
 - 推荐使用 IntelliJ IDEA

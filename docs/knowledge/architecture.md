@@ -33,13 +33,14 @@ Compose 通过只读 `StateFlow` 读取任务状态，菜单、弹窗和滚动�
   进程创建、等待、取消和最终回收均在 IO 作用域内完成。
 - `logging/TaskLog.kt` 使用 [SLF4J 的键值字段][slf4j]。增加事件时先确定排障所需的最少字段，
   再在 `TaskLogTest` 中检查写出的内容。即使经过 `URI.masked()` 处理，路径也可能含令牌，不能直接写入。
-- `ArchitectureTest` 用 JDK 的 Class-File API 检查七个子包编译后的直接类引用。
+- `ArchitectureTest` 使用 ArchUnit 检查七个子包的直接依赖，包含字段、方法签名和编译器生成类。
+  忽略 Compose 自动添加的 `androidx.compose.runtime.internal.StabilityInferred` 稳定性标记。
   例如 `download/` 不能引用具体 `network/` 和 `media/` 实现，`ui/` 不能直接引用存储、日志或网络实现。
   根包负责入口、装配和共享类型。这个检查无法覆盖反射、运行时数据流或全部类型签名。
 
 ## 预览和测试
 
-在 IntelliJ IDEA 中导入根 `pom.xml`，项目 SDK 和 Maven 运行 JDK 选择 26。
+在 IntelliJ IDEA 中导入根 `pom.xml`，项目 SDK 和 Maven 运行 JDK 选择 27。
 本项目继续使用 Maven Wrapper。`pom.xml` 显式声明 ViewModel 和预览依赖，
 Compose 编译器插件与 Kotlin 使用同一版本。Kotlin 警告按错误处理。
 

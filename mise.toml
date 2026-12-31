@@ -1,0 +1,4 @@
+[tools]
+prek = "0.6.2"
+lychee = "0.25.0"
+actionlint = "1.7.12"

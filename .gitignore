@@ -4,6 +4,8 @@
 rebel.xml
 
 # Build output
+__pycache__/
+*.eval
 /build/
 /desktop-kmp/build/
 /.kotlin/
@@ -15,6 +17,7 @@ target/
 *.mp4.progress-*/
 .m3u8-*/
 *.log
+*.jfr
 logs/
 hs_err_pid*
 replay_pid*
