@@ -15,6 +15,7 @@ target/
 *.mp4.progress-*/
 .m3u8-*/
 *.log
+*.jfr
 logs/
 hs_err_pid*
 replay_pid*

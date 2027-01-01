@@ -11,13 +11,18 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <kotlin.version>2.5.0</kotlin.version>
-    <kotlin.compiler.jvmTarget>26</kotlin.compiler.jvmTarget>
-    <maven.compiler.release>26</maven.compiler.release>
+    <kotlin.compiler.jvmTarget>27</kotlin.compiler.jvmTarget>
+    <maven.compiler.release>27</maven.compiler.release>
     <compose.version>1.13.0</compose.version>
+    <androidx.runtime.version>1.13.1</androidx.runtime.version>
+    <!-- Compose Desktop 1.13.0 仍调用 Skiko 0.158.0 已删除的 MainUIDispatcher_awtKt。 -->
+    <skiko.version>0.156.1</skiko.version>
     <coroutines.version>1.11.0</coroutines.version>
     <lifecycle.version>2.11.1</lifecycle.version>
     <compose.plugin>plugin:androidx.compose.compiler.plugins.kotlin</compose.plugin>
     <main.class>xyz.xuminghai.downloader.MainKt</main.class>
+    <coverageArgs/>
+    <flightRecordingArgs/>
   </properties>
 
   <repositories>
@@ -31,27 +36,125 @@
     </repository>
   </repositories>
 
-  <!-- Lifecycle 间接引入旧版 saveable，两个 AndroidX 运行时必须严格同版。 -->
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>6.1.3</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.skiko</groupId>
+        <artifactId>skiko-awt</artifactId>
+        <version>${skiko.version}</version>
+      </dependency>
+      <!-- 统一桌面端传递依赖，AndroidX Runtime、Saveable 和 Retain 必须同版。 -->
+      <dependency>
+        <groupId>org.jetbrains</groupId>
+        <artifactId>annotations</artifactId>
+        <version>26.1.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jspecify</groupId>
+        <artifactId>jspecify</artifactId>
+        <version>1.0.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.runtime</groupId>
+        <artifactId>jbr-api</artifactId>
+        <version>1.12.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.kotlinx</groupId>
+        <artifactId>kotlinx-coroutines-core</artifactId>
+        <version>${coroutines.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.kotlinx</groupId>
+        <artifactId>kotlinx-serialization-core-jvm</artifactId>
+        <version>1.13.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.kotlinx</groupId>
+        <artifactId>atomicfu-jvm</artifactId>
+        <version>0.33.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.kotlinx</groupId>
+        <artifactId>kotlinx-datetime-jvm</artifactId>
+        <version>0.9.1</version>
+      </dependency>
+      <dependency>
+        <groupId>com.squareup.okio</groupId>
+        <artifactId>okio-jvm</artifactId>
+        <version>3.19.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.hamcrest</groupId>
+        <artifactId>hamcrest-core</artifactId>
+        <version>3.0</version>
+      </dependency>
+      <dependency>
+        <groupId>androidx.annotation</groupId>
+        <artifactId>annotation-jvm</artifactId>
+        <version>1.11.0</version>
+      </dependency>
+      <dependency>
+        <groupId>androidx.collection</groupId>
+        <artifactId>collection-jvm</artifactId>
+        <version>1.7.0</version>
+      </dependency>
+      <dependency>
+        <groupId>androidx.navigationevent</groupId>
+        <artifactId>navigationevent-compose-desktop</artifactId>
+        <version>1.2.0</version>
+      </dependency>
+      <dependency>
+        <groupId>androidx.navigationevent</groupId>
+        <artifactId>navigationevent-desktop</artifactId>
+        <version>1.2.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.androidx.savedstate</groupId>
+        <artifactId>savedstate-compose-desktop</artifactId>
+        <version>1.4.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jetbrains.androidx.lifecycle</groupId>
+        <artifactId>lifecycle-runtime-compose-desktop</artifactId>
+        <version>2.11.0</version>
+      </dependency>
+      <dependency>
+        <groupId>androidx.compose.runtime</groupId>
+        <artifactId>runtime-retain-desktop</artifactId>
+        <version>${androidx.runtime.version}</version>
+      </dependency>
+      <dependency>
         <groupId>androidx.compose.runtime</groupId>
         <artifactId>runtime-saveable-desktop</artifactId>
-        <version>${compose.version}</version>
+        <version>${androidx.runtime.version}</version>
       </dependency>
       <dependency>
         <groupId>androidx.compose.runtime</groupId>
         <artifactId>runtime-desktop</artifactId>
-        <version>${compose.version}</version>
+        <version>${androidx.runtime.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
 
   <dependencies>
     <dependency>
+      <groupId>io.github.oshai</groupId>
+      <artifactId>kotlin-logging-jvm</artifactId>
+      <version>8.0.7</version>
+    </dependency>
+    <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-api</artifactId>
       <version>2.0.20</version>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>ch.qos.logback</groupId>
@@ -109,7 +212,7 @@
     <dependency>
       <groupId>org.jetbrains.skiko</groupId>
       <artifactId>skiko-awt-runtime-${skiko.platform}</artifactId>
-      <version>0.158.0</version>
+      <version>${skiko.version}</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
@@ -137,13 +240,52 @@
         </exclusion>
       </exclusions>
     </dependency>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit</artifactId>
+      <version>1.5.1</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
     <directory>target/desktop</directory>
     <sourceDirectory>src/main/kotlin</sourceDirectory>
     <testSourceDirectory>src/test/kotlin</testSourceDirectory>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.16.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.8.0</version>
+        <executions>
+          <execution>
+            <id>require-project-jdk</id>
+            <goals><goal>enforce</goal></goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[27,28)</version>
+                  <message>请用 JDK 27 运行 Maven Wrapper，使用 -v 确认实际版本。</message>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-dependency-plugin</artifactId>
@@ -240,6 +382,8 @@
                         <include name="*kotlinx-coroutines-test-*.jar"/>
                         <include name="*kotlin-test-*.jar"/>
                         <include name="*junit-*.jar"/>
+                        <include name="archunit-*.jar"/>
+                        <include name="*jacoco*.jar"/>
                       </fileset>
                     </resourcecount>
                   </condition>
@@ -267,7 +411,7 @@
         <version>3.7.0</version>
         <configuration>
           <failIfNoTests>true</failIfNoTests>
-          <argLine>--enable-native-access=ALL-UNNAMED</argLine>
+          <argLine>@{coverageArgs} @{flightRecordingArgs} --enable-native-access=ALL-UNNAMED</argLine>
           <systemPropertyVariables>
             <m3u8.log.dir>${project.build.directory}/test-logs</m3u8.log.dir>
           </systemPropertyVariables>
@@ -302,6 +446,145 @@
   </build>
 
   <profiles>
+    <profile>
+      <id>mutation</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-maven</artifactId>
+            <version>1.31.1</version>
+            <dependencies>
+              <dependency>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-junit5-plugin</artifactId>
+                <version>1.2.3</version>
+              </dependency>
+            </dependencies>
+            <configuration>
+              <targetClasses>
+                <param>xyz.xuminghai.downloader.download.RequestValidationKt</param>
+              </targetClasses>
+              <targetTests>
+                <param>xyz.xuminghai.downloader.download.RequestValidationTest</param>
+              </targetTests>
+              <outputFormats>
+                <param>HTML</param>
+                <param>XML</param>
+              </outputFormats>
+              <failWhenNoMutations>true</failWhenNoMutations>
+              <!-- 23/26，保留 Kotlin 自动生成的三个非空检查变异。 -->
+              <mutationThreshold>88</mutationThreshold>
+            </configuration>
+            <executions>
+              <execution>
+                <phase>verify</phase>
+                <goals><goal>mutationCoverage</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>coverage</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.16</version>
+            <executions>
+              <execution>
+                <goals><goal>prepare-agent</goal></goals>
+                <configuration>
+                  <propertyName>coverageArgs</propertyName>
+                  <includes><include>xyz.xuminghai.downloader.*</include></includes>
+                </configuration>
+              </execution>
+              <execution>
+                <id>coverage-report</id>
+                <goals><goal>report</goal></goals>
+                <configuration>
+                  <outputDirectory>${project.build.directory}/coverage</outputDirectory>
+                </configuration>
+              </execution>
+              <execution>
+                <id>coverage-check</id>
+                <goals><goal>check</goal></goals>
+                <configuration>
+                  <rules>
+                    <rule>
+                      <element>BUNDLE</element>
+                      <limits>
+                        <limit>
+                          <counter>LINE</counter>
+                          <value>COVEREDRATIO</value>
+                          <minimum>0.89</minimum>
+                        </limit>
+                        <limit>
+                          <counter>BRANCH</counter>
+                          <value>COVEREDRATIO</value>
+                          <minimum>0.66</minimum>
+                        </limit>
+                      </limits>
+                    </rule>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>require-full-test-run</id>
+                <phase>verify</phase>
+                <goals><goal>run</goal></goals>
+                <configuration>
+                  <target>
+                    <fail message="缺少 JaCoCo 数据。请清理后运行完整测试。">
+                      <condition><not><available file="${project.build.directory}/jacoco.exec"/></not></condition>
+                    </fail>
+                    <fail message="测试类缺少 Surefire 报告，请检查类名、测试发现和过滤条件。">
+                      <condition>
+                        <resourcecount count="0" when="greater">
+                          <fileset dir="${project.build.testSourceDirectory}" includes="**/*Test.kt">
+                            <not>
+                              <present targetdir="${project.build.directory}/surefire-reports">
+                                <mapper type="package" from="*.kt" to="TEST-*.xml"/>
+                              </present>
+                            </not>
+                          </fileset>
+                        </resourcecount>
+                      </condition>
+                    </fail>
+                    <fail message="发现跳过的测试或未捕获线程异常，请检查 Surefire 报告。">
+                      <condition>
+                        <resourcecount count="0" when="greater">
+                          <fileset dir="${project.build.directory}/surefire-reports" includes="TEST-*.xml">
+                            <containsregexp expression="&lt;skipped\b|Exception in thread &quot;"/>
+                          </fileset>
+                        </resourcecount>
+                      </condition>
+                    </fail>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>jfr</id>
+      <properties>
+        <flightRecordingArgs>
+          -Xlog:jfr+startup=off -XX:StartFlightRecording=settings=profile,filename=target/desktop/tests.jfr
+        </flightRecordingArgs>
+      </properties>
+    </profile>
     <profile>
       <id>compose-reports</id>
       <build>

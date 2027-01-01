@@ -4,7 +4,7 @@
 
 ## 运行
 
-在仓库根目录使用 Maven Wrapper。将 JAVA_HOME 指向 JDK 26，首次构建需要访问 Maven Central 和 Google Maven。
+在仓库根目录使用 Maven Wrapper。将 JAVA_HOME 指向 JDK 27，首次构建需要访问 Maven Central 和 Google Maven。
 
 Maven 从平台依赖提取 FFmpeg，供测试和应用使用。需要自定义版本时，将环境变量 `FFMPEG_PATH`
 设为可执行文件的绝对路径。自定义版本需要支持 lavfi 和 mpeg2video 才能运行集成测试。
