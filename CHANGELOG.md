@@ -22,6 +22,7 @@
 
 ### Changed
 
+- 构建和便携版运行时升级至 JDK 27，Maven 升级至 3.10.3，随包 FFmpeg 升级至 8.1.2。
 - 窗口使用 ViewModel 和 StateFlow 管理表单、任务和统计。下载调度与网络、存储和合并分别维护。
 - Kotlin 编译警告会使构建失败。测试日志和运行日志使用独立目录。
 - 桌面应用和测试统一使用 Kotlin/JVM，界面迁至 Compose Desktop 和 Material 3。

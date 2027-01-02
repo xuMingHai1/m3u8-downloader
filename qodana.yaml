@@ -11,19 +11,19 @@ version: "1.0"
 
 #Specify inspection profile for code analysis
 profile:
-  name: qodana.starter
+  name: qodana.recommended
 
 #Enable inspections
 #include:
 #  - name: <SomeEnabledInspectionId>
 
-#Disable inspections
-#exclude:
-#  - name: <SomeDisabledInspectionId>
-#    paths:
-#      - <path/where/not/run/inspection>
+# 仅排除构建产物，保留生产代码和测试代码的检查。
+exclude:
+  - name: All
+    paths:
+      - target
 
-projectJDK: "27" #(Applied in CI/CD pipeline)
+projectJDK: "27"
 
 #Execute shell command before Qodana execution (Applied in CI/CD pipeline)
 #bootstrap: sh ./prepare-qodana.sh

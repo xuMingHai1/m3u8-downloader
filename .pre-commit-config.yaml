@@ -1,0 +1,31 @@
+repos:
+  - repo: local
+    hooks:
+      - id: local-files
+        name: 禁止提交本地配置、日志、录制和媒体文件
+        language: fail
+        entry: 请保留本机数据，检查暂存范围
+        files: >-
+          (?ix)
+          (^|/)(\.idea|\.agents|\.codex|target|logs|\.m3u8-[^/]*|[^/]*\.mp4\.progress-[^/]*)(/|$)
+          |(^|/)\.env(\..*)?$|\.(log|mp4|ts|m3u8resume|iml|p12|pem|key|jfr)$
+      - id: docs
+        name: Lychee 离线文档链接
+        language: system
+        entry: lychee --offline --no-progress './*.md' 'docs/**/*.md'
+        pass_filenames: false
+        always_run: true
+      - id: actions
+        name: actionlint 工作流检查
+        language: system
+        entry: actionlint
+        files: ^\.github/workflows/.*\.ya?ml$
+  - repo: builtin
+    hooks:
+      - id: require-pattern
+        alias: kotlin-license
+        name: Kotlin 源文件 GPL 许可头
+        files: ^src/.*\.kt$
+        args:
+          - --multiline
+          - '\A(?:[^\n]*\n){0,2}// SPDX-License-Identifier: GPL-3\.0-or-later\r?\n'

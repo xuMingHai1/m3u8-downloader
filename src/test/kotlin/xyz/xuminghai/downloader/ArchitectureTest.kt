@@ -1,44 +1,56 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package xyz.xuminghai.downloader
 
-import java.lang.classfile.ClassFile
-import java.lang.classfile.constantpool.ClassEntry
+import com.tngtech.archunit.base.DescribedPredicate.not
+import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage
+import com.tngtech.archunit.core.domain.properties.HasName.Predicates.name
+import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods
+import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import java.nio.file.Path
-import kotlin.io.path.extension
-import kotlin.io.path.walk
 import kotlin.test.Test
-import kotlin.test.assertTrue
 
-// 检查编译后的直接类引用，包含 Kotlin 生成的协程及 lambda 实现。
 class ArchitectureTest {
     @Test
-    fun keepsUiAndDownloadLogicIndependentOfConcreteAdapters() {
-        val root = Downloader::class.java.packageName.replace('.', '/') + "/"
-        val classes = Path.of(Downloader::class.java.protectionDomain.codeSource.location.toURI()).resolve(root)
-        val layers = setOf("ui", "download", "playlist", "network", "storage", "media", "logging")
-        val adapters = listOf("network/", "media/", "storage/", "logging/").map { root + it }
-        val violations = mutableListOf<String>()
-        val format = ClassFile.of()
+    fun testMethodsAreDiscoverableBySurefire() {
+        val tests = ClassFileImporter().importPath(
+            Path.of(ArchitectureTest::class.java.protectionDomain.codeSource.location.toURI())
+        )
+        methods().that().areAnnotatedWith(Test::class.java)
+            .should().haveRawReturnType(Void.TYPE)
+            .andShould().notBePrivate()
+            .andShould().beDeclaredInClassesThat().haveSimpleNameEndingWith("Test")
+            .because("JUnit 需要可见且返回 Unit 的测试方法，测试类按 *Test 命名")
+            .check(tests)
+    }
 
+    @Test
+    fun keepsUiAndDownloadLogicIndependentOfConcreteAdapters() {
+        val root = Downloader::class.java.packageName
+        val classes = ClassFileImporter().importPath(
+            Path.of(Downloader::class.java.protectionDomain.codeSource.location.toURI())
+        )
+        val layers = listOf("ui", "download", "playlist", "network", "storage", "media", "logging")
         for (layer in layers) {
             val forbidden = buildList {
-                if (layer != "ui") addAll(listOf("androidx/compose/", "androidx/lifecycle/", root + "ui/"))
-                if (layer != "network") add("okhttp3/")
-                if (layer != "logging") addAll(listOf("org/slf4j/", "ch/qos/logback/"))
-                if (layer == "ui") addAll(adapters)
-                if (layer in setOf("storage", "playlist", "logging")) add(root + "download/")
-                if (layer == "download") addAll(listOf(root + "network/", root + "media/"))
-            }
-            val files = classes.resolve(layer).walk().filter { it.extension == "class" }.toList()
-            assertTrue(files.isNotEmpty(), "没有找到 $layer 的编译结果")
-            for (file in files) {
-                val model = format.parse(file)
-                for (entry in model.constantPool().filterIsInstance<ClassEntry>()) {
-                    val name = entry.asInternalName()
-                    if (forbidden.any(name::startsWith)) violations += "${model.thisClass().asInternalName()} -> $name"
+                if (layer != "ui") addAll(listOf("androidx.compose..", "androidx.lifecycle..", "$root.ui.."))
+                if (layer != "network") add("okhttp3..")
+                if (layer != "logging") {
+                    addAll(listOf("io.github.oshai.kotlinlogging..", "org.slf4j..", "ch.qos.logback.."))
                 }
+                if (layer == "ui") {
+                    addAll(listOf("$root.network..", "$root.media..", "$root.storage..", "$root.logging.."))
+                }
+                if (layer in setOf("storage", "playlist", "logging")) add("$root.download..")
+                if (layer == "download") addAll(listOf("$root.network..", "$root.media.."))
             }
+            // Compose 编译器也会给非界面数据类生成这个稳定性标记。
+            val disallowed = resideInAnyPackage(*forbidden.toTypedArray())
+                .and(not(name("androidx.compose.runtime.internal.StabilityInferred")))
+            noClasses().that().resideInAPackage("$root.$layer..")
+                .should().dependOnClassesThat(disallowed)
+                .allowEmptyShould(false)
+                .check(classes)
         }
-        assertTrue(violations.isEmpty(), violations.joinToString("\n"))
     }
 }

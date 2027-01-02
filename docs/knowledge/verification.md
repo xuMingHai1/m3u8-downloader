@@ -4,7 +4,7 @@
 
 ## 从工作区复现
 
-使用 JDK 26，先确认 Maven Wrapper 显示的实际 Java 版本。首次运行需要解析 Maven 依赖。
+使用 JDK 27，先确认 Maven Wrapper 显示的实际 Java 版本。首次运行需要解析 Maven 依赖。
 下载测试使用本机回环 HTTP 服务，视频由随包 FFmpeg 的 lavfi 生成，无需真实下载地址。
 
 ```powershell

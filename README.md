@@ -1,6 +1,6 @@
 # M3U8 下载器
 
-本项目是 Kotlin/JVM + Compose Desktop 桌面版，使用 JDK 26 和 Maven Wrapper。
+本项目是 Kotlin/JVM + Compose Desktop 桌面版，使用 JDK 27 和 Maven Wrapper。
 构建时自动准备当前平台的 FFmpeg。详细用法及支持范围见[桌面版说明](docs/desktop.md)。
 
 ```shell
@@ -43,7 +43,7 @@ Linux 和 macOS 使用 `./mvnw`。桌面应用镜像生成在 `target/desktop/im
 
 ## 下载
 
-请从 [GitHub Releases](../../releases) 下载已发布版本。
+请从 [GitHub Releases](https://github.com/xuMingHai1/m3u8-downloader/releases) 下载已发布版本。
 
 ## 多平台发布
 
@@ -58,6 +58,8 @@ Linux 和 macOS 使用 `./mvnw`。桌面应用镜像生成在 `target/desktop/im
 推送 `v*` tag 时，CI 会自动创建或更新 GitHub Release，并上传各平台 zip 和 sha256 校验文件。
 
 ## 贡献
+
+- [Agent 开发流程](docs/agent-development.md)涵盖任务拆分、本地门禁、审查与交接。
 
 提交 issue 或 pull request 前，请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
 

@@ -165,7 +165,7 @@ class DownloadQueueTest : QueueFixture() {
             val text = buildString {
                 appendLine("#EXTM3U")
                 appendLine("#EXT-X-KEY:METHOD=AES-128,URI=\"key\",IV=0x0")
-                repeat(10) { index -> appendLine("#EXTINF:1,\nsegment-$index.ts") }
+                repeat(10) { index -> appendLine("#EXTINF:1,\nsegments/$index.ts") }
                 appendLine("#EXT-X-ENDLIST")
             }
             it.reply(text.toByteArray())
@@ -174,7 +174,7 @@ class DownloadQueueTest : QueueFixture() {
             if (keyRequests.incrementAndGet() <= 3) exchange.use { it.sendResponseHeaders(503, -1) }
             else exchange.reply(key)
         }
-        server.createContext("/segment-") {
+        server.createContext("/segments/") {
             segmentRequests.incrementAndGet()
             started.complete(Unit)
             release.await(10, TimeUnit.SECONDS)

@@ -6,7 +6,7 @@
 
 - [ ] 更新 `pom.xml` 中的版本号。
 - [ ] 更新 `CHANGELOG.md`。
-- [ ] 本地运行 `./mvnw.cmd test`，非 Windows 使用 `./mvnw`。
+- [ ] 运行 `mise exec -- prek run --all-files` 和 `./mvnw.cmd clean verify -P coverage`，非 Windows 使用 `sh ./mvnw`。
 - [ ] 如修改打包流程，至少验证一个平台的 `portable` profile。
 - [ ] 如修改运行时依赖或 FFmpeg 版本，同步更新 `THIRD-PARTY-NOTICES.md` 和许可证原文。
 - [ ] 核对 `check-desktop-libraries` 通过，每个平台只带对应的 Skiko 原生库。
